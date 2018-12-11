@@ -16,3 +16,43 @@
 ここで、透明度にはマテリアルの`Diffuse.Alpha`が用いられる。テクスチャの透明度は関係しない。
 また、ひとつのストラクチャ内での描画順序は内部のポリゴン順となり、距離は考慮されないので注意。
 同じ距離程のストラクチャではマップファイル内での順となる。
+
+## `Repeater`の配置順序
+`Repeater`は、`Begin`または`Begin0`が置かれた距離程の順に、同じ場合はマップファイルで出現する順に、その場で`End`までのストラクチャを配置した場合と同じ挙動をする。
+
+すなわち、次の構文は
+```
+0;
+Repeater['ballast'].Begin0(0, 3, 2.5, 2.5, 'ballast0x', 'ballast1x', 'ballast2x');
+5;
+Repeater['pole'].Begin0(0, 0, 0.5, 10, 'polex');
+0;
+Repeater['rail'].Begin0(0, 3, 2.5, 2.5, 'railx');
+10;
+Repeater['ballast'].End();
+Repeater['pole'].End();
+Repeater['rail'].End();
+```
+以下の構文と等価である。
+```
+0;
+Structure['ballast0x'].Put0(0, 3, 2.5);
+2.5;
+Structure['ballast1x'].Put0(0, 3, 2.5);
+5;
+Structure['ballast2x'].Put0(0, 3, 2.5);
+7.5;
+Structure['ballast0x'].Put0(0, 3, 2.5);
+0;
+Structure['railx'].Put0(0, 3, 2.5);
+2.5;
+Structure['railx'].Put0(0, 3, 2.5);
+5;
+Structure['railx'].Put0(0, 3, 2.5);
+7.5;
+Structure['railx'].Put0(0, 3, 2.5);
+5;
+Structure['pole'].Put0(0, 0, 0.5);
+10;
+```
+なお、`End()`がない`Repeater`は距離程の最大値から 10 km 先まで配置される。
